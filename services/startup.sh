@@ -62,9 +62,9 @@ else
             /mnt/lg/cmn_data/swupdate/Image_Update_Info.xml \
             /mnt/lg/cmn_data/swupdate/Package_Update_Info.xml
 
-        luna-send -m org.webosbrew.hbchannel.service -n 1 \
+        luna-send -n 1 \
             luna://com.webos.settingsservice/setSystemSettings \
-            '{"category":"support","settings":{"softwareUpdateEnable":false}}'
+            '{"category":"support","settings":{"softwareUpdateEnable":false}}' </dev/null
 
         cp /etc/hosts /tmp/hosts
         mount --bind /tmp/hosts /etc/hosts
