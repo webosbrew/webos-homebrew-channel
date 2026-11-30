@@ -643,6 +643,7 @@ function runService(): void {
           'e04a3d61098c6f74d466da6fb457a52fb61a9cc86869059ae32b13bf43cd9d10',
           'c8b5093eca9a78ef70b2742f60ab7b1a04e7c9331359f234bd40a0065238815b',
           '4d9e140a3c1fc9608c6de08df205d6e333e951cff91c64d512081b0b2e1b4b10',
+          '645a28b658f4c2567dfd052de7b3e99d0a76b662d372a58278c5476f8488bda7',
         ];
 
         // RootMyTV v2
