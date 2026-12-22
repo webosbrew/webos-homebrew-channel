@@ -21,7 +21,11 @@ function createAgent(): https.Agent {
     logLevel: 0,
   });
 
-  return new https.Agent({ ca: certs });
+  // Node.js 8 defaults to a single curve, which can reject the repository's certificate.
+  // see nodejs/node#16196
+  const ecdhCurve = process.versions.node.split('.')[0] === '8' ? 'auto' : undefined;
+
+  return new https.Agent({ ca: certs, ecdhCurve });
 }
 
 let defaultHttpsAgent: https.Agent | null = null;
