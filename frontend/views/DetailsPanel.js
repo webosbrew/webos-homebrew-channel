@@ -374,7 +374,7 @@ module.exports = kind({
   showError: function(msg, operation) {
     console.info('install error:', msg);
     var errorText = String(msg.errorText || '');
-    var errorMessage = 'An error occured during ' + Dom.escape(operation) + ': ' + Dom.escape(errorText);
+    var errorMessage = 'An error occurred during ' + Dom.escape(operation) + ': ' + Dom.escape(errorText);
     if (errorText.indexOf('luna-send-pub') != -1 && errorText.indexOf('ECONNREFUSED') != -1) {
       errorMessage += '<br /><br />If you just updated Homebrew Channel app you may need to perform a reboot.';
     }
