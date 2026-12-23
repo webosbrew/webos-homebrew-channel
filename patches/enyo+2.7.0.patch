@@ -1,0 +1,13 @@
+diff --git a/node_modules/enyo/src/HTMLStringDelegate.js b/node_modules/enyo/src/HTMLStringDelegate.js
+index 835009a..512895b 100644
+--- a/node_modules/enyo/src/HTMLStringDelegate.js
++++ b/node_modules/enyo/src/HTMLStringDelegate.js
+@@ -200,7 +200,7 @@ module.exports = {
+ 		var html = '';
+ 		
+ 		// open tag
+-		html += '<' + control.tag + (control.style ? ' style="' + control.style + '"' : '');
++		html += '<' + control.tag + (control.style ? ' style="' + this.escapeAttribute(control.style) + '"' : '');
+ 		html += this.attributesToHtml(control.attributes);
+ 		if (selfClosing[control.tag]) {
+ 			control._openTag = html + '/>';

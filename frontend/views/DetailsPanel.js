@@ -20,31 +20,9 @@ var
   LabeledTextItem = require('moonstone/LabeledTextItem'),
   FittableRows = require('layout/FittableRows'),
   FittableColumns = require('layout/FittableColumns'),
-  DOMPurify = require('dompurify/dist/purify.cjs.js'),
+  sanitizeDescription = require('../sanitize-description'),
+  Dom = require('enyo/dom'),
   resolveURL = require('../baseurl').resolveURL;
-
-DOMPurify.addHook('afterSanitizeAttributes', function (node) {
-  if ('href' in node) {
-    console.info(node);
-
-    node.setAttribute('data-href', node.href);
-    node.setAttribute('href', 'javascript:openLinkInBrowser(' + JSON.stringify(node.href)+ ')');
-  }
-});
-
-
-global.openLinkInBrowser = function (url) {
-  try {
-    webOS.service.request('luna://com.webos.applicationManager', {
-      method: 'launch',
-      parameters: {id: 'com.webos.app.browser', params: {target: url}},
-      onSuccess: function(res) { console.info(res); },
-      onFailure: function(res) { console.warn(res); },
-    });
-  } catch (err) {
-    console.warn(err);
-  }
-}
 
 function versionHigher(oldVer, newVer) {
   if (typeof oldVer !== 'string' || typeof newVer !== 'string') return false
@@ -209,8 +187,7 @@ module.exports = kind({
     {from: 'packageInfo.title', to: 'title'},
     {from: 'packageInfo.id', to: 'titleBelow', transform: 'subtitleID'},
     {from: 'descriptionModel.content', to: '$.appDescription.content', transform: function (description) {
-      var sanitized = DOMPurify.sanitize(description, {FORBID_TAGS: ['style', 'form', 'input', 'button']});
-      return '<div class="rich-description">' + sanitized + '</div>';
+      return '<div class="rich-description">' + sanitizeDescription(description) + '</div>';
     }},
 
     {from: 'packageInfo.version', to: '$.version.text', transform: 'version'},
@@ -329,10 +306,39 @@ module.exports = kind({
     this.$.appInfoCall.send({id: this.model.get("id")});
     console.info('appinfo sent:', this.appInfoRequest);
   },
-  openProjectPage: function () {
-    if (this.packageInfo.get('sourceUrl')) {
-      this.$.launchCall.send({id: 'com.webos.app.browser', params: {target: this.packageInfo.get('sourceUrl')}});
+  rendered: kind.inherit(function (sup) {
+    return function () {
+      sup.apply(this, arguments);
+      var self = this;
+      // Handle native link activation before Spotlight processes the click.
+      this.$.appDescription.hasNode().onclick = function (event) {
+        return self.openDescriptionLink(null, event);
+      };
+    };
+  }),
+  openExternalURL: function (url) {
+    if (typeof url !== 'string' || !url.trim()) return;
+    var link = document.createElement('a');
+    link.href = url;
+    if (link.protocol === 'http:' || link.protocol === 'https:') {
+      this.$.launchCall.send({id: 'com.webos.app.browser', params: {target: link.href}});
     }
+  },
+  openDescriptionLink: function (sender, event) {
+    var root = this.$.appDescription.hasNode();
+    var node = event.target;
+    if (!root || !node || !root.contains(node)) return;
+    while (node && node !== root) {
+      if (node.nodeName.toLowerCase() === 'a') {
+        event.preventDefault();
+        this.openExternalURL(node.getAttribute('href'));
+        return true;
+      }
+      node = node.parentNode;
+    }
+  },
+  openProjectPage: function () {
+    this.openExternalURL(this.packageInfo.get('sourceUrl'));
   },
   installApp: function () {
     console.info('installApp...');
@@ -367,11 +373,12 @@ module.exports = kind({
 
   showError: function(msg, operation) {
     console.info('install error:', msg);
-    var errorMessage = 'An error occured during ' + operation + ': ' + msg.errorText;
-    if (msg.errorText.indexOf('luna-send-pub') != -1 && msg.errorText.indexOf('ECONNREFUSED') != -1) {
+    var errorText = String(msg.errorText || '');
+    var errorMessage = 'An error occurred during ' + Dom.escape(operation) + ': ' + Dom.escape(errorText);
+    if (errorText.indexOf('luna-send-pub') != -1 && errorText.indexOf('ECONNREFUSED') != -1) {
       errorMessage += '<br /><br />If you just updated Homebrew Channel app you may need to perform a reboot.';
     }
-    this.$.errorPopup.setContent(DOMPurify.sanitize(errorMessage));
+    this.$.errorPopup.setContent(errorMessage);
     this.$.errorPopup.show();
   },
 

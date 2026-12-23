@@ -96,12 +96,12 @@
         "@throwaway96/node-load-cert-dir": "github:throwaway96/node-load-cert-dir#b1943cb64ccb5851c6c8885892716638d954b3f6",
         "bluebird": "^3.7.2",
         "core-js": "^3.36.0",
-        "dompurify": "=3.0.1",
         "node-fetch": "=2.6.7",
         "progress-stream": "^2.0.0",
         "regenerator-runtime": "^0.14.1",
         "stream.pipeline-shim": "^1.1.0",
-        "webos-service": "github:webosose/nodejs-module-webos-service#1dd2c9d6cd21eb5d84f7619432ed6d2784bb56f9"
+        "webos-service": "github:webosose/nodejs-module-webos-service#1dd2c9d6cd21eb5d84f7619432ed6d2784bb56f9",
+        "xss": "=1.0.17"
     },
     "homepage": "https://github.com/webosbrew/webos-homebrew-channel#readme"
 }
