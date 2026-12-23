@@ -1,0 +1,27 @@
+diff --git a/node_modules/enyo-dev/lib/Packager/module-resolver.es6 b/node_modules/enyo-dev/lib/Packager/module-resolver.es6
+index a6fa2b4..bf606c7 100644
+--- a/node_modules/enyo-dev/lib/Packager/module-resolver.es6
++++ b/node_modules/enyo-dev/lib/Packager/module-resolver.es6
+@@ -107,7 +107,9 @@ function RESOLVE_EXTERNAL (target, cwd, log, cache, opts, paths) {
+ 	}
+ 	
+ 	// now we take the time to check for valid CJS node_modules inclusion
+-	result = RESOLVE_NODE_MODULE(target, cwd, log, cache, opts);
++	// Resolve configured Enyo libraries through their moduleDir and library names.
++	result = opts.libraries && opts.libraries.indexOf(target.split('/')[0]) > -1
++		? FAIL : RESOLVE_NODE_MODULE(target, cwd, log, cache, opts);
+ 	if (result !== INVALID && result !== FAIL) {
+ 		log.trace({function: 'RESOLVE_EXTERNAL'}, `Successfully resolved CommonJS module "${target}" from "${result.fullpath}"`);
+ 		cache[target] = result;
+diff --git a/node_modules/enyo-dev/lib/setup.es6 b/node_modules/enyo-dev/lib/setup.es6
+index 01b1e26..905ec9b 100644
+--- a/node_modules/enyo-dev/lib/setup.es6
++++ b/node_modules/enyo-dev/lib/setup.es6
+@@ -47,6 +47,7 @@ function configure ({opts, env, log}) {
+ 	opts.clean           = bool('clean', opts.clean, env);
+ 	opts.sourceMaps      = bool('sourceMaps', opts.sourceMaps, env);
+ 	opts.libDir          = defaults('libDir', env);
++	opts.libraries       = array('libraries', opts.libraries, env);
+ 	opts.paths           = paths(opts, env);
+ 	opts.strict          = bool('strict', opts.strict, env);
+ 	opts.skip            = array('skip', opts.skip, env);

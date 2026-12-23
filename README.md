@@ -155,10 +155,9 @@ Development
 -----------
 
 ### Environment
-Some libraries used by this project are submodules of this repository. Use
-following command when cloning:
+Clone the repository:
 ```sh
-git clone --recursive https://github.com/webosbrew/webos-homebrew-channel
+git clone https://github.com/webosbrew/webos-homebrew-channel
 ```
 
 All required development packages are distributed via npm. In order to install
@@ -166,6 +165,10 @@ them in a local directory run:
 ```sh
 npm install
 ```
+
+Enyo libraries are installed from GitHub archives pinned to specific commits in
+`package.json`. Local framework patches in `patches/` are applied automatically
+by `patch-package` during installation.
 
 ### Technology stack
 Frontend is based on last development version of [enyo](https://github.com/enyojs).
